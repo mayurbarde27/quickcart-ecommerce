@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | QuickCart{% endblock %}
+
+{% block content %}
+<div class="qc-checkout-page">
+  <div class="qc-page-top">
+    <div>
+      <h1>Checkout</h1>
+      <p>Choose your delivery address, payment method, and confirm your order.</p>
+    </div>
+    <a href="{% url 'cart' %}" class="qc-continue-link">← Back to Cart</a>
+  </div>
+
+  {% if error %}
+    <div class="qc-checkout-alert" role="alert">
+      {{ error }}
+    </div>
+  {% endif %}
+
+  {% if addresses %}
+    <form method="POST" action="{% url 'checkout' %}" class="qc-checkout-layout">
+      {% csrf_token %}
+
+      <div class="qc-checkout-left">
+        <section class="qc-checkout-card">
+          <div class="qc-checkout-card-head">
+            <span class="qc-step-badge">1</span>
+            <div>
+              <h3>Delivery Address</h3>
+              <p>Where should we deliver your QuickCart order?</p>
+            </div>
+            <a href="{% url 'saved_address' %}" class="qc-inline-link">+ Manage</a>
+          </div>
+
+          <div class="qc-address-grid">
+            {% for address in addresses %}
+              <label class="qc-address-option">
+                <input
+                  type="radio"
+                  name="selected_address"
+                  value="{{ address.id }}"
+                  {% if address.is_default or forloop.first %}checked{% endif %}
+                  required
+                />
+                <div class="qc-address-body">
+                  <div class="qc-address-top">
+                    <strong>{{ address.full_name }}</strong>
+                    {% if address.is_default %}
+                      <span class="qc-default-pill">Default</span>
+                    {% endif %}
+                  </div>
+                  <p class="qc-address-phone">📞 {{ address.phone }}</p>
+                  <p>{{ address.address_line }}</p>
+                  <p>{{ address.city }}, {{ address.state }} - <strong>{{ address.pincode }}</strong></p>
+                </div>
+              </label>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="qc-checkout-card">
+          <div class="qc-checkout-card-head">
+            <span class="qc-step-badge">2</span>
+            <div>
+              <h3>Payment Method</h3>
+              <p>Select how you would like to pay for this order.</p>
+            </div>
+          </div>
+
+          <div class="qc-payment-list">
+            <label class="qc-payment-option">
+              <input type="radio" name="payment_method" value="ONLINE" checked />
+              <div class="qc-payment-info">
+                <strong>⚡ Online Payment (UPI / Card / NetBanking)</strong>
+                <span>Instant payment confirmation with zero extra charges.</span>
+              </div>
+            </label>
+
+            <label class="qc-payment-option">
+              <input type="radio" name="payment_method" value="COD" />
+              <div class="qc-payment-info">
+                <strong>💵 Cash on Delivery</strong>
+                <span>Pay in cash or UPI at your doorstep when your order arrives.</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <section class="qc-checkout-card">
+          <div class="qc-checkout-card-head">
+            <span class="qc-step-badge">3</span>
+            <div>
+              <h3>Review Items</h3>
+              <p>{{ cart_items|length }} item{{ cart_items|length|pluralize }} in this order</p>
+            </div>
+          </div>
+
+          <div class="qc-checkout-items">
+            {% for item in cart_items %}
+              <div class="qc-checkout-item">
+                <div class="qc-checkout-item-info">
+                  <strong>{{ item.name }}</strong>
+                  <span>Qty: {{ item.quantity }} × ₹{{ item.price }}</span>
+                </div>
+                <strong class="qc-checkout-item-price">₹{{ item.subtotal }}</strong>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+
+      <aside class="qc-checkout-right">
+        <div class="qc-cart-summary">
+          <h3>Order Summary</h3>
+
+          <div class="qc-summary-line">
+            <span>Subtotal</span>
+            <strong>₹{{ grand_total }}</strong>
+          </div>
+
+          <div class="qc-summary-line">
+            <span>Delivery Charges</span>
+            <strong class="qc-free">FREE</strong>
+          </div>
+
+          {% if discount_amount %}
+            <div class="qc-summary-line">
+              <span>Coupon Discount{% if applied_coupon %} ({{ applied_coupon.code }}){% endif %}</span>
+              <strong class="qc-free">−₹{{ discount_amount }}</strong>
+            </div>
+          {% endif %}
+
+          <div class="qc-summary-divider"></div>
+
+          <div class="qc-summary-total">
+            <span>Total Payable</span>
+            <strong>₹{{ final_total|default:grand_total }}</strong>
+          </div>
+
+          <button type="submit" class="qc-checkout-submit-btn">
+            Place Order Now →
+          </button>
+
+          <p class="qc-summary-note">
+            Stock is verified atomically on placement—if an item runs out, your order won't charge or deduct stock partially.
+          </p>
+        </div>
+
+        <div class="qc-cart-security">
+          <span>🔒</span>
+          <div>
+            <strong>QuickCart Protected Checkout</strong>
+            <p>Atomic stock reservation &amp; transparent order tracking.</p>
+          </div>
+        </div>
+      </aside>
+    </form>
+  {% else %}
+    <div class="qc-cart-empty">
+      <div class="qc-empty-icon">📍</div>
+      <h2>No delivery address found</h2>
+      <p>Add a delivery address first so we know where to ship your order.</p>
+      <a href="{% url 'saved_address' %}" class="qc-cart-shop-now">Add Delivery Address</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

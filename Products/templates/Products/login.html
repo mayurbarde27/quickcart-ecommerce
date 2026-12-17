@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Login | QuickCart{% endblock %}
+
+{% block extra_css %}
+<style>
+  .login-wrapper {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 15px;
+    background: #f5f7fb;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 950px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.09);
+  }
+
+  .login-left {
+    background: linear-gradient(145deg, #172554, #2563eb);
+    color: #ffffff;
+    padding: 55px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .login-left h1 {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 18px;
+  }
+
+  .login-left p {
+    color: #dbeafe;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .login-icon {
+    font-size: 65px;
+    margin-bottom: 25px;
+  }
+
+  .login-right {
+    padding: 55px 45px;
+  }
+
+  .login-right h2 {
+    font-size: 28px;
+    font-weight: 750;
+    color: #172554;
+    margin-bottom: 8px;
+  }
+
+  .login-subtitle {
+    color: #64748b;
+    margin-bottom: 30px;
+  }
+
+  .alert-danger {
+    padding: 12px 14px;
+    margin-bottom: 20px;
+    border-radius: 9px;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .login-label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+
+  .login-input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #dbe2ea;
+    border-radius: 9px;
+    outline: none;
+    font-size: 15px;
+    box-sizing: border-box;
+    transition: 0.2s;
+  }
+
+  .login-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .login-field {
+    margin-bottom: 22px;
+  }
+
+  .password-wrapper {
+    position: relative;
+  }
+
+  .password-wrapper .login-input {
+    padding-right: 65px;
+  }
+
+  .show-password {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .login-btn {
+    width: 100%;
+    border: none;
+    border-radius: 9px;
+    padding: 14px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .login-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+  }
+
+  .signup-text {
+    text-align: center;
+    margin-top: 25px;
+    color: #64748b;
+    font-size: 14px;
+  }
+
+  .signup-text a {
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .signup-text a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 768px) {
+    .login-card {
+      grid-template-columns: 1fr;
+    }
+
+    .login-left {
+      padding: 35px 30px;
+    }
+
+    .login-left h1 {
+      font-size: 28px;
+    }
+
+    .login-icon {
+      font-size: 45px;
+      margin-bottom: 12px;
+    }
+
+    .login-right {
+      padding: 35px 25px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="login-left">
+      <div class="login-icon">🛍️</div>
+      <h1>Welcome to QuickCart!</h1>
+      <p>
+        Your one-stop destination for everything you need.
+        Discover amazing products, exciting offers and
+        a convenient shopping experience.
+      </p>
+      <p><strong>Shop Smart. Shop Easy. Shop QuickCart.</strong></p>
+    </div>
+
+    <div class="login-right">
+      <h2>Login</h2>
+      <p class="login-subtitle">Welcome back! Please enter your details.</p>
+
+      {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="login-field">
+          <label for="login-username" class="login-label">Username</label>
+          <input
+            type="text"
+            id="login-username"
+            name="username"
+            class="login-input"
+            placeholder="Enter your username"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="login-field">
+          <label for="password" class="login-label">Password</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              name="password"
+              id="password"
+              class="login-input"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              class="show-password"
+              onclick="togglePassword()"
+              aria-label="Show password"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="login-btn">Login to QuickCart →</button>
+      </form>
+
+      <div class="signup-text">
+        Don't have an account?
+        <a href="{% url 'signup' %}">Create Account</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function togglePassword() {
+    const passwordInput = document.getElementById("password");
+    const button = document.querySelector(".show-password");
+
+    if (!passwordInput || !button) return;
+
+    if (passwordInput.type === "password") {
+      passwordInput.type = "text";
+      button.textContent = "Hide";
+      button.setAttribute("aria-label", "Hide password");
+    } else {
+      passwordInput.type = "password";
+      button.textContent = "Show";
+      button.setAttribute("aria-label", "Show password");
+    }
+  }
+</script>
+{% endblock %}

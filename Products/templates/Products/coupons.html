@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Coupons &amp; Offers | QuickCart{% endblock %}
+
+{% block content %}
+<section class="products-section">
+  <div class="section-heading">
+    <div>
+      <h2>Available Coupons</h2>
+      <p>Apply an active promo code on your cart to save on your order.</p>
+    </div>
+    <a href="{% url 'cart' %}" class="qc-continue-link">Go to Cart →</a>
+  </div>
+
+  <div class="product-grid">
+    {% for coupon in coupons %}
+      <article class="product-card">
+        <div class="product-info">
+          <h3>{{ coupon.code }}</h3>
+          <p class="product-price">{{ coupon.discount_percent }}% OFF</p>
+          <p>Minimum order: ₹{{ coupon.min_order_amount }}</p>
+          {% if coupon.expires_at %}
+            <p>Valid until: {{ coupon.expires_at|date:"d M Y" }}</p>
+          {% endif %}
+          <form method="POST" action="{% url 'apply_coupon' %}">
+            {% csrf_token %}
+            <input type="hidden" name="coupon_code" value="{{ coupon.code }}" />
+            <button type="submit" class="add-cart-button">Apply Coupon</button>
+          </form>
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty-message">No active coupons available right now.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

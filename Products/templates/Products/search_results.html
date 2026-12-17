@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if query %}Search: {{ query }} | QuickCart{% else %}Browse Products | QuickCart{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="search-page">
+  <div class="search-layout">
+    <aside class="filter-sidebar">
+      <div class="filter-header">
+        <h2>Filters</h2>
+        <a href="{% url 'search_products' %}" class="filter-reset">Clear All</a>
+      </div>
+
+      <form method="GET" action="{% url 'search_products' %}" class="filter-form">
+        {% if query %}
+          <input type="hidden" name="q" value="{{ query }}" />
+        {% endif %}
+
+        <div class="filter-group">
+          <label for="filterCategory">Category</label>
+          <select id="filterCategory" name="category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+              <option
+                value="{{ cat.id }}"
+                {% if selected_category == cat.id %}selected{% endif %}
+              >
+                {{ cat.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>Price Range (₹)</label>
+          <div class="price-inputs">
+            <input
+              type="number"
+              name="min_price"
+              min="0"
+              step="1"
+              placeholder="Min"
+              value="{{ min_price }}"
+            />
+            <span>–</span>
+            <input
+              type="number"
+              name="max_price"
+              min="0"
+              step="1"
+              placeholder="Max"
+              value="{{ max_price }}"
+            />
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-checkbox">
+            <input
+              type="checkbox"
+              name="in_stock"
+              value="1"
+              {% if in_stock %}checked{% endif %}
+            />
+            In Stock Only
+          </label>
+        </div>
+
+        <div class="filter-group">
+          <label for="filterSort">Sort By</label>
+          <select id="filterSort" name="sort">
+            <option value="newest" {% if sort == "newest" %}selected{% endif %}>
+              Newest First
+            </option>
+            <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>
+              Price: Low to High
+            </option>
+            <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>
+              Price: High to Low
+            </option>
+            <option value="name_asc" {% if sort == "name_asc" %}selected{% endif %}>
+              Name: A to Z
+            </option>
+          </select>
+        </div>
+
+        <button type="submit" class="filter-apply-btn">Apply Filters</button>
+      </form>
+    </aside>
+
+    <section class="search-results">
+      <div class="search-toolbar">
+        <div>
+          <h1>
+            {% if query %}
+              Results for “{{ query }}”
+            {% else %}
+              All Products
+            {% endif %}
+          </h1>
+          <p class="results-count">
+            {{ total_results }} product{{ total_results|pluralize }} found
+          </p>
+        </div>
+      </div>
+
+      {% if products %}
+        <div class="product-grid search-grid">
+          {% for item in products %}
+            <article class="product-card">
+              <a href="{% url 'product_detail' item.id %}" class="product-link">
+                <div class="product-image">
+                  {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy" />
+                  {% else %}
+                    <img
+                      src="{% static 'images/product-placeholder.png' %}"
+                      alt="Image not available"
+                      loading="lazy"
+                    />
+                  {% endif %}
+                </div>
+              </a>
+
+              <div class="product-info">
+                {% if item.category %}
+                  <p class="product-category-tag">{{ item.category.name }}</p>
+                {% endif %}
+
+                <h3>
+                  <a href="{% url 'product_detail' item.id %}">{{ item.name }}</a>
+                </h3>
+                <p class="product-price">₹{{ item.price }}</p>
+
+                {% if item.stock > 0 %}
+                  <p class="stock available">In Stock: {{ item.stock }}</p>
+                {% else %}
+                  <p class="stock unavailable">Out of Stock</p>
+                {% endif %}
+
+                <form method="POST" action="{% url 'add_to_cart' item.id %}">
+                  {% csrf_token %}
+                  <button
+                    type="submit"
+                    class="add-cart-button"
+                    {% if item.stock <= 0 %}disabled{% endif %}
+                  >
+                    {% if item.stock > 0 %}Add to Cart{% else %}Out of Stock{% endif %}
+                  </button>
+                </form>
+
+                <form method="POST" action="{% url 'add_to_wishlist' item.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="add-cart-button wishlist-btn">
+                    ❤️ Add to Wishlist
+                  </button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+          <nav class="pagination" aria-label="Search results pagination">
+            {% if page_obj.has_previous %}
+              <a
+                href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}"
+                class="page-link"
+              >
+                ← Previous
+              </a>
+            {% endif %}
+
+            <span class="page-status">
+              Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+              <a
+                href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}"
+                class="page-link"
+              >
+                Next →
+              </a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="qc-cart-empty">
+          <div class="qc-empty-icon">🔍</div>
+          <h2>No matching products found</h2>
+          <p>Try adjusting your search keywords or clearing your price/category filters.</p>
+          <a href="{% url 'search_products' %}" class="qc-cart-shop-now">
+            Reset Filters
+          </a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

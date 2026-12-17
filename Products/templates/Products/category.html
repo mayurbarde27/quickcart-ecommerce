@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ category.name }} | QuickCart{% endblock %}
+
+{% block content %}
+<section class="products-section">
+  <div class="section-heading">
+    <div>
+      <h2>{{ category.name }}</h2>
+      <p>{{ products|length }} product{{ products|length|pluralize }} available</p>
+    </div>
+    <a href="{% url 'search_products' %}?category={{ category.id }}" class="qc-continue-link">
+      Filter &amp; Sort →
+    </a>
+  </div>
+
+  <div class="product-grid">
+    {% for item in products %}
+      <article class="product-card">
+        <a href="{% url 'product_detail' item.id %}" class="product-link">
+          <div class="product-image">
+            {% if item.image %}
+              <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy" />
+            {% else %}
+              <img
+                src="{% static 'images/product-placeholder.png' %}"
+                alt="Image not available"
+                loading="lazy"
+              />
+            {% endif %}
+          </div>
+        </a>
+
+        <div class="product-info">
+          <h3>
+            <a href="{% url 'product_detail' item.id %}">{{ item.name }}</a>
+          </h3>
+          <p class="product-price">₹{{ item.price }}</p>
+
+          {% if item.stock > 0 %}
+            <p class="stock available">In Stock: {{ item.stock }}</p>
+          {% else %}
+            <p class="stock unavailable">Out of Stock</p>
+          {% endif %}
+
+          <form method="POST" action="{% url 'add_to_cart' item.id %}">
+            {% csrf_token %}
+            <button
+              type="submit"
+              class="add-cart-button"
+              {% if item.stock <= 0 %}disabled{% endif %}
+            >
+              {% if item.stock > 0 %}Add to Cart{% else %}Out of Stock{% endif %}
+            </button>
+          </form>
+
+          <form method="POST" action="{% url 'add_to_wishlist' item.id %}">
+            {% csrf_token %}
+            <button type="submit" class="add-cart-button wishlist-btn">
+              ❤️ Add to Wishlist
+            </button>
+          </form>
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty-message">No products available in this category.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

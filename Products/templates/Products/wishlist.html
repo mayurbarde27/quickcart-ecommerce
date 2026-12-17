@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Wishlist | QuickCart{% endblock %}
+
+{% block content %}
+<section class="product-section">
+  <div class="section-heading">
+    <div>
+      <h2>My Wishlist ❤️</h2>
+      <p>Your favourite products, all in one place.</p>
+    </div>
+    <a href="{% url 'home' %}" class="qc-continue-link">← Continue Shopping</a>
+  </div>
+
+  <div class="product-grid">
+    {% for item in wishlist_items %}
+      <article class="product-card">
+        <a href="{% url 'product_detail' item.product.id %}" class="product-link">
+          <div class="product-image">
+            {% if item.product.image %}
+              <img
+                src="{{ item.product.image.url }}"
+                alt="{{ item.product.name }}"
+                loading="lazy"
+              />
+            {% else %}
+              <img
+                src="{% static 'images/product-placeholder.png' %}"
+                alt="Image not available"
+                loading="lazy"
+              />
+            {% endif %}
+          </div>
+        </a>
+
+        <div class="product-info">
+          <h3>
+            <a href="{% url 'product_detail' item.product.id %}">{{ item.product.name }}</a>
+          </h3>
+
+          <p class="product-price">₹{{ item.product.price }}</p>
+
+          {% if item.product.stock > 0 %}
+            <p class="stock available">In Stock: {{ item.product.stock }}</p>
+          {% else %}
+            <p class="stock unavailable">Out of Stock</p>
+          {% endif %}
+
+          <form method="POST" action="{% url 'add_to_cart' item.product.id %}">
+            {% csrf_token %}
+            <button
+              type="submit"
+              class="add-cart-button"
+              {% if item.product.stock <= 0 %}disabled{% endif %}
+            >
+              {% if item.product.stock > 0 %}Add to Cart{% else %}Out of Stock{% endif %}
+            </button>
+          </form>
+
+          <form method="POST" action="{% url 'remove_from_wishlist' item.id %}">
+            {% csrf_token %}
+            <button type="submit" class="add-cart-button">
+              Remove from Wishlist
+            </button>
+          </form>
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty-message">
+        Your wishlist is empty. Start adding your favourite products!
+      </p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

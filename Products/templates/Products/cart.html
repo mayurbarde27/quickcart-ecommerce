@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}My Cart | QuickCart{% endblock %}
+
+{% block content %}
+<div class="qc-cart-page">
+  <div class="qc-page-top">
+    <div>
+      <h1>Shopping Cart</h1>
+      <p>Review your items before placing your order.</p>
+    </div>
+    <a href="{% url 'home' %}" class="qc-continue-link">← Continue Shopping</a>
+  </div>
+
+  {% if cart_items %}
+    <div class="qc-cart-layout">
+      <section class="qc-cart-left">
+        <div class="qc-cart-products-card">
+          <div class="qc-cart-card-heading">
+            <h3>Your Items</h3>
+            <span>{{ total_items }} item{{ total_items|pluralize }}</span>
+          </div>
+
+          {% for item in cart_items %}
+            <article class="qc-cart-product">
+              <div class="qc-cart-image">
+                <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy" />
+              </div>
+
+              <div class="qc-cart-info">
+                <h3>
+                  <a href="{% url 'product_detail' item.product.id %}">{{ item.name }}</a>
+                </h3>
+                <p class="qc-cart-unit-price">₹{{ item.price }}</p>
+
+                <div class="qc-cart-actions">
+                  <div class="qc-cart-quantity">
+                    <form method="POST" action="{% url 'decrease_quantity' item.product.id %}">
+                      {% csrf_token %}
+                      <button type="submit" aria-label="Decrease quantity">−</button>
+                    </form>
+
+                    <span>{{ item.quantity }}</span>
+
+                    <form method="POST" action="{% url 'increase_quantity' item.product.id %}">
+                      {% csrf_token %}
+                      <button
+                        type="submit"
+                        aria-label="Increase quantity"
+                        {% if item.quantity >= item.product.stock %}disabled{% endif %}
+                      >
+                        +
+                      </button>
+                    </form>
+                  </div>
+
+                  <form method="POST" action="{% url 'remove_from_cart' item.product.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="qc-cart-remove">
+                      <span>×</span> Remove
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="qc-cart-item-total">
+                <span>Subtotal</span>
+                <strong>₹{{ item.subtotal }}</strong>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <aside class="qc-cart-right">
+        <div class="qc-cart-summary">
+          <h3>Price Details</h3>
+
+          <div class="qc-summary-line">
+            <span>Items ({{ total_items }})</span>
+            <strong>₹{{ grand_total }}</strong>
+          </div>
+
+          <div class="qc-summary-line">
+            <span>Delivery Charges</span>
+            <strong class="qc-free">FREE</strong>
+          </div>
+
+          <form method="POST" action="{% url 'apply_coupon' %}" class="qc-coupon-form">
+            {% csrf_token %}
+            <input
+              type="text"
+              name="coupon_code"
+              placeholder="Enter coupon code"
+              value="{{ applied_coupon.code|default:'' }}"
+            />
+            <button type="submit">Apply</button>
+          </form>
+
+          {% if applied_coupon %}
+            <form method="POST" action="{% url 'remove_coupon' %}">
+              {% csrf_token %}
+              <button type="submit" class="qc-cart-remove">
+                Remove {{ applied_coupon.code }}
+              </button>
+            </form>
+          {% endif %}
+
+          <div class="qc-summary-line">
+            <span>Discount</span>
+            <strong>−₹{{ discount_amount|default:"0.00" }}</strong>
+          </div>
+
+          <div class="qc-summary-divider"></div>
+
+          <div class="qc-summary-total">
+            <span>Total Amount</span>
+            <strong>₹{{ final_total|default:grand_total }}</strong>
+          </div>
+
+          <p class="qc-summary-note">
+            Your order total includes all items in your cart.
+          </p>
+
+          <a href="{% url 'checkout' %}" class="qc-cart-place-order">
+            Proceed to Checkout →
+          </a>
+        </div>
+
+        <div class="qc-cart-security">
+          <span>🔒</span>
+          <div>
+            <strong>Safe and Secure Shopping</strong>
+            <p>Your order information is protected.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  {% else %}
+    <div class="qc-cart-empty">
+      <div class="qc-empty-icon">🛒</div>
+      <h2>Your cart is waiting!</h2>
+      <p>You haven't added any products yet.</p>
+      <a href="{% url 'home' %}" class="qc-cart-shop-now">Explore Products</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

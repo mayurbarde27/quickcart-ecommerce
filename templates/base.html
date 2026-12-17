@@ -1,0 +1,223 @@
+{% load static %}
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{% block title %}QuickCart - Online Shopping{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="{% static 'images/quickcart-logo.png' %}"
+    />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  </head>
+
+  <body>
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="header-row">
+        <!-- Brand Logo -->
+        <a href="{% url 'home' %}" class="brand" aria-label="QuickCart Home">
+          <img
+            src="{% static 'images/quickcart-logo.png' %}"
+            alt="QuickCart"
+            class="brand-logo"
+          />
+        </a>
+
+        <!-- Search Bar -->
+        <form
+          class="search-box"
+          id="searchForm"
+          role="search"
+          method="GET"
+          action="{% url 'ai_search' %}"
+        >
+          <input
+            type="search"
+            id="productSearch"
+            name="q"
+            value="{{ query|default:'' }}"
+            placeholder="Try 'cotton shirt under 800' or 'speaker under 2000'..."
+            autocomplete="off"
+          />
+          <button type="submit" aria-label="Search">🔍</button>
+        </form>
+        <!-- More Dropdown -->
+        <div class="dropdown">
+          <button class="dropdown-toggle" type="button" aria-expanded="false">
+            More <span class="arrow">⌄</span>
+          </button>
+
+          <div class="dropdown-menu">
+            <h3>More</h3>
+
+            <a href="#">🔔 Notification Preferences</a>
+            <a href="#">🎧 24x7 Customer Care</a>
+            <a href="#">📢 Advertise on QuickCart</a>
+            <a href="#">📱 Download App</a>
+          </div>
+        </div>
+
+        <!-- Customer Service Dropdown -->
+        <div class="dropdown">
+          <button class="dropdown-toggle" type="button" aria-expanded="false">
+            Customer Service <span class="arrow">⌄</span>
+          </button>
+
+          <div class="dropdown-menu">
+            <h3>Customer Service</h3>
+
+            <a href="#">❓ Help Center</a>
+            <a href="#">📦 Track Order</a>
+            <a href="#">↩️ Return & Refund Policy</a>
+            <a href="#">✉️ Contact Support</a>
+          </div>
+        </div>
+
+        <!-- Cart -->
+        <a href="{% url 'cart' %}" class="header-link cart-link">
+          🛒 Cart
+          <span id="cartCount" class="cart-count"> {{ cart_item_count }} </span>
+        </a>
+
+        <!-- WISHLIST -->
+        {% if user.is_authenticated %}
+        <a href="{% url 'wishlist' %}" class="header-link"> ❤️ Wishlist </a>
+        {% endif %}
+
+        <!-- Account -->
+        {% if user.is_authenticated %}
+
+        <div class="dropdown account-dropdown">
+          <button
+            type="button"
+            class="dropdown-toggle account-avatar"
+            aria-label="Open account menu"
+            aria-expanded="false"
+          >
+            {{ user.first_name|default:user.username|first|upper }}
+          </button>
+
+          <div class="dropdown-menu account-menu">
+            <div class="account-menu-header">
+              <strong> {{ user.get_full_name|default:user.username }} </strong>
+
+              <small>{{ user.email }}</small>
+            </div>
+
+            <a href="{% url 'profile' %}">My Profile</a>
+            <a href="{% url 'orders' %}">Orders</a>
+            <a href="{% url 'coupons' %}">Coupons</a>
+            <a href="{% url 'gift_card' %}">Gift Card</a>
+            <a href="{% url 'saved_address' %}">Saved Address</a>
+
+            <div class="dropdown-divider"></div>
+
+            <form method="POST" action="{% url 'logout' %}">
+              {% csrf_token %}
+
+              <button type="submit" class="logout-button">Logout</button>
+            </form>
+          </div>
+        </div>
+
+        {% else %}
+
+        <a href="{% url 'login' %}" class="header-link login-link">
+          👤 Login
+        </a>
+
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- TOAST NOTIFICATIONS -->
+    {% if messages %}
+    <div class="qc-toast-container" id="toastContainer" aria-live="polite">
+      {% for message in messages %}
+      <div
+        class="qc-toast qc-toast-{{ message.tags|default:'info' }}"
+        role="status"
+      >
+        <span>{{ message }}</span>
+        <button
+          type="button"
+          class="qc-toast-close"
+          aria-label="Dismiss notification"
+        >
+          ×
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- MAIN CONTENT -->
+    <main>{% block content %}{% endblock %}</main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <p>© 2026 QuickCart. All rights reserved.</p>
+    </footer>
+    <!-- FLOATING AI SHOPPING ASSISTANT -->
+    <button
+      type="button"
+      id="qcAssistantToggle"
+      class="qc-assistant-fab"
+      aria-label="Open QuickCart AI Assistant"
+      aria-expanded="false"
+    >
+      💬 Ask AI
+    </button>
+
+    <section
+      id="qcAssistantPanel"
+      class="qc-assistant-panel"
+      aria-label="QuickCart AI Shopping Assistant"
+      hidden
+    >
+      <div class="qc-assistant-header">
+        <div>
+          <strong>QuickCart AI Assistant</strong>
+          <small>Ask about products, prices &amp; stock</small>
+        </div>
+        <button
+          type="button"
+          id="qcAssistantClose"
+          class="qc-assistant-close"
+          aria-label="Close AI Assistant"
+        >
+          ×
+        </button>
+      </div>
+
+      <div id="qcAssistantMessages" class="qc-assistant-messages">
+        <div class="qc-assistant-msg bot">
+          Hi! Looking for product recommendations, budget picks, or stock
+          details? Ask away.
+        </div>
+      </div>
+
+      <form id="qcAssistantForm" class="qc-assistant-form">
+        <input
+          type="text"
+          id="qcAssistantInput"
+          placeholder="e.g., Compare shirts under ₹800..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" id="qcAssistantSend">Send</button>
+      </form>
+    </section>
+
+    <!-- JAVASCRIPT -->
+    <script src="{% static 'js/main.js' %}" defer></script>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

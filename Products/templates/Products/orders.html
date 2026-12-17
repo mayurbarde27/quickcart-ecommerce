@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders | QuickCart{% endblock %}
+
+{% block content %}
+<div class="qc-orders-heading">
+  <div>
+    <h1>My Orders</h1>
+    <p>Track and manage your QuickCart purchases.</p>
+  </div>
+  <a href="{% url 'home' %}" class="qc-continue-link">← Continue Shopping</a>
+</div>
+
+{% for order in orders %}
+  <article class="qc-order-card">
+    <div class="qc-order-header">
+      <div>
+        <span class="qc-order-label">ORDER ID</span>
+        <h3>#QC-{{ order.id }}</h3>
+        <p>{{ order.created_at|date:"d M Y, h:i A" }}</p>
+      </div>
+
+      <div class="qc-order-status">
+        <span class="qc-order-label">ORDER STATUS</span>
+        {% if order.order_status == "Cancelled" %}
+          <span class="qc-status-badge qc-status-cancelled">Cancelled</span>
+        {% elif order.order_status == "Delivered" %}
+          <span class="qc-status-badge qc-status-delivered">Delivered</span>
+        {% elif order.order_status == "Shipped" %}
+          <span class="qc-status-badge qc-status-shipped">Shipped</span>
+        {% elif order.order_status == "Confirmed" %}
+          <span class="qc-status-badge qc-status-confirmed">Confirmed</span>
+        {% else %}
+          <span class="qc-status-badge qc-status-pending">{{ order.order_status }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="qc-order-divider"></div>
+
+    {% if order.order_status == "Cancelled" %}
+      <div class="qc-cancelled-message">
+        <strong>Order Cancelled</strong>
+        <p>This order has been cancelled successfully.</p>
+      </div>
+    {% endif %}
+
+    <div class="qc-order-products">
+      {% for item in order.items.all %}
+        <div class="qc-order-product">
+          <div class="qc-order-product-icon">📦</div>
+          <div class="qc-order-product-info">
+            <h4>{{ item.product.name }}</h4>
+            <p>Quantity: {{ item.quantity }}</p>
+            <p>Price: ₹{{ item.price }}</p>
+          </div>
+          <div class="qc-order-product-price">₹{{ item.subtotal }}</div>
+        </div>
+      {% empty %}
+        <p>No products found for this order.</p>
+      {% endfor %}
+    </div>
+
+    <div class="qc-order-divider"></div>
+
+    <div class="qc-order-footer">
+      <div class="qc-order-payment">
+        <span>Payment Status</span>
+        <strong>{{ order.payment_status }}</strong>
+      </div>
+      <div class="qc-order-total">
+        <span>Total Amount</span>
+        <strong>₹{{ order.total_amount }}</strong>
+      </div>
+    </div>
+
+    <div class="qc-order-actions">
+      {% if order.order_status == "Pending" or order.order_status == "Confirmed" %}
+        <form
+          method="POST"
+          action="{% url 'cancel_order' order.id %}"
+          onsubmit="return confirm('Are you sure you want to cancel this order?');"
+        >
+          {% csrf_token %}
+          <button type="submit" class="qc-cancel-order-btn">Cancel Order</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="qc-order-address">
+      <h4>📍 Delivery Address</h4>
+      <p><strong>{{ order.address.full_name }}</strong></p>
+      <p>{{ order.address.phone }}</p>
+      <p>{{ order.address.address_line }}</p>
+      <p>{{ order.address.city }}, {{ order.address.state }} - {{ order.address.pincode }}</p>
+    </div>
+  </article>
+{% empty %}
+  <div class="qc-orders-empty">
+    <div class="qc-empty-icon">📦</div>
+    <h2>No orders yet</h2>
+    <p>Your orders will appear here once you make your first purchase.</p>
+    <a href="{% url 'home' %}" class="qc-cart-shop-now">Start Shopping</a>
+  </div>
+{% endfor %}
+{% endblock %}

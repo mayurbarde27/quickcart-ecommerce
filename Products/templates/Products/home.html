@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}QuickCart | Online Shopping{% endblock %}
+
+{% block content %}
+<section class="category-strip">
+  <button type="button" class="category-filter active" data-category="all">
+    <span class="category-icon">🏠</span>
+    <span>All</span>
+  </button>
+
+  {% for cat in categories %}
+    <button type="button" class="category-filter" data-category="{{ cat.id }}">
+      <span class="category-icon">
+        {% if cat.name == "Electronics" %}💻
+        {% elif cat.name == "Clothing" %}👕
+        {% elif cat.name == "Beauty" %}💄
+        {% elif cat.name == "Home & Kitchen" %}🏡
+        {% elif cat.name == "Daily Essentials" %}🧴
+        {% elif cat.name == "Accessories" %}🎒
+        {% else %}🛍️
+        {% endif %}
+      </span>
+      <span>{{ cat.name }}</span>
+    </button>
+  {% endfor %}
+</section>
+
+<section class="hero-section">
+  <div class="hero-slider" id="heroSlider">
+    <div class="hero-slide active">
+      <div class="hero-content">
+        <p class="hero-tag">QUICKCART SPECIAL</p>
+        <h1>Big Shopping Days!</h1>
+        <p>Discover products you will love.</p>
+        <button type="button" class="hero-button" data-shop="all">Shop Now →</button>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <div class="hero-content">
+        <p class="hero-tag">TECHNOLOGY COLLECTION</p>
+        <h1>Upgrade Your Gadgets</h1>
+        <p>Explore laptops, smartphones and accessories.</p>
+        <button type="button" class="hero-button" data-shop="Electronics">Explore Electronics →</button>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <div class="hero-content">
+        <p class="hero-tag">FASHION COLLECTION</p>
+        <h1>Refresh Your Style</h1>
+        <p>Explore clothing and everyday accessories.</p>
+        <button type="button" class="hero-button" data-shop="Clothing">Explore Fashion →</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="slider-arrow prev" id="prevSlide" aria-label="Previous banner">&#10094;</button>
+  <button type="button" class="slider-arrow next" id="nextSlide" aria-label="Next banner">&#10095;</button>
+
+  <div class="slider-dots" id="sliderDots">
+    <button type="button" class="slider-dot active" data-slide="0" aria-label="Slide 1"></button>
+    <button type="button" class="slider-dot" data-slide="1" aria-label="Slide 2"></button>
+    <button type="button" class="slider-dot" data-slide="2" aria-label="Slide 3"></button>
+  </div>
+</section>
+
+<section class="product-section">
+  <div class="section-heading">
+    <div>
+      <h2>Explore Our Products</h2>
+      <p>Find something you will love.</p>
+    </div>
+  </div>
+
+  <div class="product-grid" id="productGrid">
+    {% for item in products %}
+      <div
+        class="product-card"
+        data-name="{{ item.name|lower }}"
+        data-category="{{ item.category_id|default:'' }}"
+      >
+        <a href="{% url 'product_detail' item.id %}" class="product-link">
+          <div class="product-image">
+            {% if item.image %}
+              <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy" />
+            {% else %}
+              <img
+                src="{% static 'images/product-placeholder.png' %}"
+                alt="Image not available"
+                loading="lazy"
+              />
+            {% endif %}
+          </div>
+        </a>
+
+        <div class="product-info">
+          <h3>
+            <a href="{% url 'product_detail' item.id %}">{{ item.name }}</a>
+          </h3>
+          <p class="product-price">₹{{ item.price }}</p>
+
+          {% if item.stock > 0 %}
+            <p class="stock available">In Stock: {{ item.stock }}</p>
+          {% else %}
+            <p class="stock unavailable">Out of Stock</p>
+          {% endif %}
+
+          <form method="POST" action="{% url 'add_to_cart' item.id %}">
+            {% csrf_token %}
+            <button
+              type="submit"
+              class="add-cart-button"
+              {% if item.stock <= 0 %}disabled{% endif %}
+            >
+              {% if item.stock > 0 %}Add to Cart{% else %}Out of Stock{% endif %}
+            </button>
+          </form>
+
+          <form method="POST" action="{% url 'add_to_wishlist' item.id %}">
+            {% csrf_token %}
+            <button type="submit" class="add-cart-button wishlist-btn">
+              ❤️ Add to Wishlist
+            </button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <p class="empty-message">No products available.</p>
+    {% endfor %}
+  </div>
+
+  <p id="noProducts" class="empty-message" hidden>No matching products found.</p>
+</section>
+{% endblock %}
